@@ -1,4 +1,5 @@
 import { seedPosts, seedUsers } from "../data/mockData";
+import { ADMIN_USER } from "../constants/adminUser";
 
 const DB_KEY = "sociopedia-mock-db";
 
@@ -36,9 +37,28 @@ const generateId = (prefix) => {
 };
 
 const createSeedDatabase = () => ({
-  users: clone(seedUsers),
+  // El admin tambien forma parte de la base mock para evitar errores al abrir perfil,
+  // conexiones o cualquier otra vista que consulte usuarios por id.
+  users: [clone(ADMIN_USER), ...clone(seedUsers)],
   posts: clone(seedPosts),
 });
+
+const syncAdminUser = (database) => {
+  const adminIndex = database.users.findIndex(({ _id }) => _id === ADMIN_USER._id);
+
+  if (adminIndex === -1) {
+    database.users.unshift(clone(ADMIN_USER));
+    return database;
+  }
+
+  // Si el localStorage tenia una version vieja del admin, se actualiza automaticamente.
+  database.users[adminIndex] = {
+    ...database.users[adminIndex],
+    ...clone(ADMIN_USER),
+  };
+
+  return database;
+};
 
 const loadDatabase = () => {
   const storedValue = localStorage.getItem(DB_KEY);
@@ -48,7 +68,10 @@ const loadDatabase = () => {
     return seedDatabase;
   }
 
-  return JSON.parse(storedValue);
+  const database = JSON.parse(storedValue);
+  const syncedDatabase = syncAdminUser(database);
+  saveDatabase(syncedDatabase);
+  return syncedDatabase;
 };
 
 const saveDatabase = (database) => {
@@ -193,6 +216,25 @@ export const createPost = async ({ userId, description, imageFile }) => {
   };
 
   database.posts.unshift(newPost);
+  saveDatabase(database);
+
+  return sortPostsByDate(database.posts);
+};
+
+export const deletePost = async ({ postId, userId }) => {
+  const database = loadDatabase();
+  const postToDelete = database.posts.find(({ _id }) => _id === postId);
+
+  if (!postToDelete) {
+    throw new Error("Post not found");
+  }
+
+  // Solo el autor del post puede eliminarlo desde el frontend.
+  if (postToDelete.userId !== userId) {
+    throw new Error("You are not allowed to delete this post");
+  }
+
+  database.posts = database.posts.filter(({ _id }) => _id !== postId);
   saveDatabase(database);
 
   return sortPostsByDate(database.posts);

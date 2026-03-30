@@ -42,6 +42,7 @@ const ProfileCard = ({ userId, picturePath }) => {
     viewedProfile,
     impressions,
     friends,
+    picturePath: userPicturePath,
   } = user;
 
   return (
@@ -52,7 +53,8 @@ const ProfileCard = ({ userId, picturePath }) => {
         onClick={() => navigate(`/profile/${userId}`)}
       >
         <SplitLayout gap="1rem">
-          <AvatarImage image={picturePath} size="60px" />
+          {/* Usa la imagen pasada por props y, si falta, toma la del usuario cargado. */}
+          <AvatarImage image={picturePath || userPicturePath} size="60px" />
           <Box>
             <Typography
               variant="h4"

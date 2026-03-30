@@ -1,5 +1,6 @@
 import {
   ChatBubbleOutlineOutlined,
+  DeleteOutlined,
   FavoriteBorderOutlined,
   FavoriteOutlined,
   ShareOutlined,
@@ -7,9 +8,9 @@ import {
 import { Box, Divider, IconButton, Typography, useTheme } from "@mui/material";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setPost } from "state";
+import { setPost, setPosts } from "state";
 import { getAssetUrl } from "../../config";
-import { togglePostLike } from "../../services/mockApi";
+import { deletePost, togglePostLike } from "../../services/mockApi";
 import ConnectionCard from "ui/ConnectionCard";
 import PanelShell from "ui/PanelShell";
 import SplitLayout from "ui/SplitLayout";
@@ -30,6 +31,7 @@ const FeedPostCard = ({
   const loggedInUserId = useSelector((state) => state.user._id);
   const isLiked = Boolean(likes[loggedInUserId]);
   const likeCount = Object.keys(likes).length;
+  const isOwner = loggedInUserId === postUserId;
 
   const { palette } = useTheme();
   const main = palette.neutral.main;
@@ -41,6 +43,16 @@ const FeedPostCard = ({
       userId: loggedInUserId,
     });
     dispatch(setPost({ post: updatedPost }));
+  };
+
+  const handleDeletePost = async () => {
+    const updatedPosts = await deletePost({
+      postId,
+      userId: loggedInUserId,
+    });
+
+    // Reemplaza la lista completa para que el post desaparezca enseguida.
+    dispatch(setPosts({ posts: updatedPosts }));
   };
 
   return (
@@ -84,9 +96,17 @@ const FeedPostCard = ({
           </SplitLayout>
         </SplitLayout>
 
-        <IconButton>
-          <ShareOutlined />
-        </IconButton>
+        <SplitLayout gap="0.25rem">
+          <IconButton>
+            <ShareOutlined />
+          </IconButton>
+          {isOwner && (
+            <IconButton onClick={handleDeletePost} aria-label="delete-post">
+              {/* Este boton solo aparece en los posts creados por el usuario actual. */}
+              <DeleteOutlined />
+            </IconButton>
+          )}
+        </SplitLayout>
       </SplitLayout>
       {isComments && (
         <Box mt="0.5rem">

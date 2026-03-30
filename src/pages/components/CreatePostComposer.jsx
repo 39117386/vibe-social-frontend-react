@@ -21,6 +21,7 @@ import Dropzone from "react-dropzone";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setPosts } from "state";
+import { ADMIN_USER } from "../../constants/adminUser";
 import { createPost } from "../../services/mockApi";
 import AvatarImage from "ui/AvatarImage";
 import PanelShell from "ui/PanelShell";
@@ -36,6 +37,8 @@ const CreatePostComposer = ({ picturePath }) => {
   const isNonMobileScreens = useMediaQuery("(min-width: 1000px)");
   const mediumMain = palette.neutral.mediumMain;
   const medium = palette.neutral.medium;
+  const resolvedPicturePath =
+    picturePath || (_id === ADMIN_USER._id ? ADMIN_USER.picturePath : "");
 
   const handlePost = async () => {
     const posts = await createPost({
@@ -52,7 +55,8 @@ const CreatePostComposer = ({ picturePath }) => {
   return (
     <PanelShell>
       <SplitLayout gap="1.5rem">
-        <AvatarImage image={picturePath} />
+        {/* Si la sesion vieja no trae imagen, el admin usa su avatar por defecto. */}
+        <AvatarImage image={resolvedPicturePath} />
         <InputBase
           placeholder="Share an update with your network..."
           onChange={(e) => setPost(e.target.value)}

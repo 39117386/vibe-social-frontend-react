@@ -45,6 +45,7 @@ const FeedTimeline = ({ userId, isProfile = false }) => {
             key={_id}
             postId={_id}
             postUserId={userId}
+            // Se pasa el autor real para decidir si se muestra el boton de borrar.
             name={`${firstName} ${lastName}`}
             description={description}
             location={location}

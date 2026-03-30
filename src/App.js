@@ -19,7 +19,11 @@ function App() {
         <ThemeProvider theme={theme}>
           <CssBaseline />
           <Routes>
-            <Route path="/" element={<AuthPage />} />
+            {/* Si la sesion local ya existe, el usuario entra directo al home. */}
+            <Route
+              path="/"
+              element={isAuth ? <Navigate to="/home" /> : <AuthPage />}
+            />
             <Route
               path="/home"
               element={isAuth ? <FeedPage /> : <Navigate to="/" />}
